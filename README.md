@@ -43,7 +43,7 @@ Sistema web para gerenciamento de ordens de servico de veiculos de frota, desenv
 
 1. Clone o repositorio:
 ```bash
-git clone https://github.com/seu-usuario/sistema-manutencao-frota.git
+git clone https://github.com/DPontello/sistema-manutencao-frota.git
 cd sistema-manutencao-frota
 ```
 
@@ -138,10 +138,6 @@ docker-compose exec mysql mysql -uusuario_app -psenha_app sistema_frota
 - Validacao de dados no backend
 - Headers de seguranca configurados
 - Charset UTF-8 em todas as respostas
-
-## Autor
-
-Desenvolvido como projeto de demonstracao tecnica.
 
 ## Licenca
 
