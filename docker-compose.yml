@@ -1,0 +1,158 @@
+# ==============================================================================
+# DOCKER COMPOSE - Ambiente de Desenvolvimento
+# ==============================================================================
+#
+# Objetivo: Facilitar setup local sem instalar PHP/MySQL na máquina
+#
+# Como usar:
+#   1. Instalar Docker Desktop (https://www.docker.com/products/docker-desktop)
+#   2. Executar: docker-compose up -d
+#   3. Acessar: http://localhost:8000
+#
+# O Docker cria containers isolados para:
+#   - PHP (server)
+#   - MySQL (database)
+#   - phpMyAdmin (GUI para BD)
+#
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # =========================================================================
+  # SERVIÇO: WEB SERVER (PHP)
+  # =========================================================================
+  web:
+    image: php:8.2-apache
+    
+    # Monta o código local dentro do container
+    volumes:
+      - .:/var/www/html
+    
+    # Expõe porta 8000 da máquina local
+    ports:
+      - "8000:80"
+    
+    # Habilita extensão PDO MySQL
+    environment:
+      - PHP_EXTENSIONS=pdo pdo_mysql mysqli
+      - DB_HOST=mysql
+      - DB_NAME=sistema_frota
+      - DB_USER=usuario_app
+      - DB_PASS=senha_app
+      - DB_PORT=3306
+    
+    # Instalar dependências do PHP
+    command: >
+      sh -c "
+        docker-php-ext-install pdo pdo_mysql &&
+        apache2ctl -D FOREGROUND
+      "
+    
+    # Conectar a rede compartilhada
+    networks:
+      - app-network
+    
+    # Depender de MySQL estar pronto
+    depends_on:
+      mysql:
+        condition: service_healthy
+  
+  # =========================================================================
+  # SERVIÇO: BANCO DE DADOS (MySQL)
+  # =========================================================================
+  mysql:
+    image: mysql:8.0
+    
+    # Variáveis de ambiente
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sistema_frota
+      MYSQL_USER: usuario_app
+      MYSQL_PASSWORD: senha_app
+    
+    # Portar banco para máquina local (opcional)
+    ports:
+      - "3306:3306"
+    
+    # Persistir dados em volume Docker
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    
+    # Health check para saber quando BD está pronto
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 5
+    
+    networks:
+      - app-network
+  
+  # =========================================================================
+  # SERVIÇO: GUI PHPYADMIN (Gerenciar BD via web)
+  # =========================================================================
+  phpmyadmin:
+    image: phpmyadmin:latest
+    
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    
+    ports:
+      - "8080:80"
+    
+    networks:
+      - app-network
+    
+    depends_on:
+      - mysql
+
+# =========================================================================
+# REDES (Permitir containers se comunicarem)
+# =========================================================================
+networks:
+  app-network:
+    driver: bridge
+
+# =========================================================================
+# VOLUMES (Persistência de dados)
+# =========================================================================
+volumes:
+  mysql_data:
+    driver: local
+
+# ==============================================================================
+# OBSERVAÇÕES IMPORTANTES
+# ==============================================================================
+#
+# 1. HOST DE BANCO NO PHP:
+#    Dentro do container PHP, usar "mysql" como hostname ao invés de "localhost"
+#    (Docker DNS resolve "mysql" para o IP do container MySQL)
+#
+# 2. CREDENCIAIS:
+#    As senhas aqui são para DESENVOLVIMENTO APENAS
+#    Em produção, usar variáveis de ambiente seguras
+#
+# 3. ENDEREÇOS:
+#    - Aplicação: http://localhost:8000
+#    - phpMyAdmin: http://localhost:8080
+#    - MySQL (CLI): mysql -h localhost -P 3306 -u usuario_app -p
+#
+# 4. CRIAR PRIMEIRO CONTAINER:
+#    docker-compose up -d      # -d = detached (background)
+#
+# 5. VER LOGS:
+#    docker-compose logs -f web     # -f = follow (tail)
+#    docker-compose logs -f mysql
+#
+# 6. PARAR CONTAINERS:
+#    docker-compose down            # Parar e remover
+#    docker-compose down -v         # Parar e remover volumes (BD)
+#
+# 7. ENTRAR NO CONTAINER:
+#    docker-compose exec web bash         # Shell do PHP
+#    docker-compose exec mysql bash       # Shell do MySQL
+#
+# ==============================================================================

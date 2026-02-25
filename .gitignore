@@ -1,0 +1,77 @@
+# ==============================================================================
+# .GITIGNORE - Arquivos e pastas a não versionarem
+# ==============================================================================
+# Impede que credenciais, logs e arquivos temporários sejam enviados ao git
+# ==============================================================================
+
+# ==================== VARIÁVEIS DE AMBIENTE ====================
+.env
+.env.local
+.env.*.local
+.env.production.local
+
+# ==================== LOGS E TEMPORÁRIOS ====================
+*.log
+logs/
+tmp/
+temp/
+cache/
+
+# ==================== IDEs E EDITORES ====================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ==================== DEPENDÊNCIAS ====================
+vendor/          # Composer packages (se usar)
+node_modules/    # NPM packages (se usar)
+composer.lock
+
+# ==================== ARQUIVOS DE SISTEMA ====================
+.DS_Store        # macOS
+Thumbs.db        # Windows
+desktop.ini      # Windows
+
+# ==================== BACKUPS ====================
+*.backup
+*.bak
+*.sql.gz
+database/backups/
+
+# ==================== UPLOADS E ARQUIVOS DINÂMICOS ====================
+uploads/
+downloads/
+storage/
+public/uploads/
+
+# ==================== TESTES ====================
+.phpunit.result.cache
+tests/reports/
+
+# ==================== EDITOR/IDE ESPECÍFICOS ====================
+.sublime-project
+.sublime-workspace
+*.code-workspace
+*.atom-project
+
+# ==================== ARQUIVOS COMPILADOS ====================
+*.pyc
+*.class
+*.jar
+
+# ==================== DOCKER ====================
+.dockerignore
+docker-compose.override.yml
+
+# ==================== GIT ====================
+.git/
+.gitmodules
+
+# ==================== OUTROS ====================
+.editorconfig
+.eslintignore
+.prettierignore
